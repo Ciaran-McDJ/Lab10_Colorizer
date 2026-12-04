@@ -19,6 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
+// NO LONGER USED!!! From old design. Now just using colour_converter
 
 module rgb_transmitter(
     input logic i_clk,

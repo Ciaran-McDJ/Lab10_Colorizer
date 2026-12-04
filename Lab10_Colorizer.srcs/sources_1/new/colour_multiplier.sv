@@ -19,6 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
+// NO LONGER USED!!! From old design. Now just using colour_converter
 
 module colour_multiplier#(
     parameter int    WIDTH     = 128,
