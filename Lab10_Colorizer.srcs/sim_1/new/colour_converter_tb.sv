@@ -32,7 +32,7 @@ module colour_converter_tb();
     logic clk;
     logic rst;
     logic start;
-    logic [5:0] rgb_weights[3];
+    logic [4:0] rgb_weights[3];
 
     // UART input and output signals
     logic uart_rx_in;
