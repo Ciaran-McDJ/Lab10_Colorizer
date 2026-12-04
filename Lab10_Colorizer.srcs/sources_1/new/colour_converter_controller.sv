@@ -56,7 +56,7 @@ module colour_converter_controller(
     byte_num_t byte_num;
     logic incr_byte_num;
 
-    assign byte_num = o_sel_colour;
+    assign o_sel_colour = byte_num;
 
     always_ff @(posedge i_clk) begin
         if (i_rst) begin
