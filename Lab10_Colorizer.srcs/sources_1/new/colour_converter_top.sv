@@ -29,7 +29,7 @@ module colour_converter_top #(
     
     // Signals with input_parser
     input logic i_converter_start,
-    input logic [5:0] i_rgb_weights [3],
+    input logic [4:0] i_rgb_weights [3],
 
     // Signals with UART Transmitter
     input logic i_t_busy,

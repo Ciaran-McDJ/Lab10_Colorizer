@@ -30,7 +30,7 @@ module colour_multiplier#(
     
     // Signals with input_parser
     input logic i_converter_start,
-    input logic [5:0] i_rgb_weights [3],
+    input logic [4:0] i_rgb_weights [3],
 
     // Signals with rgb_transmitter
     input logic i_transdata_waiting,
@@ -117,7 +117,7 @@ module colour_multiplier#(
 
     // DATAPATH PART
 
-    logic [5:0] local_rgb_weights[3];
+    logic [4:0] local_rgb_weights[3];
     logic [7:0] o_pixel_data[3];
 
     always_ff @( posedge clk ) begin
