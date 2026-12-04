@@ -17,7 +17,7 @@ module colorizer_top (
         // Clock out ports
         .clk_out1(clk),     // output clk_out1
         // Status and control signals
-        .reset(rst), // input reset
+        .reset(i_sys_rst), // input reset
         .locked(locked),       // output locked
        // Clock in ports
         .clk_in1(i_sys_clk)      // input clk_in1
