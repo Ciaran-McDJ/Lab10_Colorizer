@@ -40,5 +40,47 @@ module colour_converter_top #(
     output logic [$clog2(WIDTH*HEIGHT)-1:0] o_mem_addr,
     input logic [7:0] i_mem_data
     );
-    // TODO
+
+    logic ld_weights;
+    logic [2:0] sel_colour;
+    logic addr_count;
+    logic addr_is_0;
+    
+    colour_converter_controller my_cc_controller(
+    .i_clk(i_clk),
+    .i_rst(i_rst),
+    // Signals with input_parser
+    .i_converter_start(i_converter_start),
+    // Signals with UART Transmitter
+    .i_t_busy(i_t_busy),
+    .o_t_transmit(o_t_transmit),
+    // Control Signals for datapath
+    .o_ld_weights(ld_weights),
+    .o_sel_colour(sel_colour),
+    .o_addr_count(addr_count),
+    //Feedback Signal from datapath
+    .i_addr_is_0(addr_is_0)
+    );
+
+    colour_converter_datapath my_cc_datapath #(
+       .WIDTH(WIDTH),
+       .HEIGHT(HEIGHT)
+       ) (
+    .i_clk(i_clk),
+    .i_rst(i_rst),
+    // Signals with input_parser
+    .i_rgb_weights(i_rgb_weights),
+    // Signals with UART Transmitter
+    .o_t_data(o_t_data),
+    // Signals with BRAM
+    .o_mem_addr(o_mem_addr),
+    .i_mem_data(i_mem_data),
+    // Control Signals from controller
+    .i_ld_weights(ld_weights),
+    .i_sel_colour(sel_colour),
+    .i_addr_count(addr_count),
+    //Feedback Signal for controller
+    .o_addr_is_0(addr_is_0)
+    );
+
 endmodule
