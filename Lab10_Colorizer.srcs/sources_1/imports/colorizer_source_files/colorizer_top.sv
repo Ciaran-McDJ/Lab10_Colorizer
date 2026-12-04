@@ -134,7 +134,8 @@ module colorizer_top (
         .probe7(our_colour_converter.my_cc_controller.byte_num), // input wire [2:0]
         .probe8(t_data), // input wire [7:0] 
         .probe9(our_uart_transmitter.shreg), // input wire [7:0]
-        .probe10(r_data) // input [7:0]
+        .probe10(r_data), // input [7:0]
+        .probe11(r_strobe) // input [0:0]
     );
 
 
