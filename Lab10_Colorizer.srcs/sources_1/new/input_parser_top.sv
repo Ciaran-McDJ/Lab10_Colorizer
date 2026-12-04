@@ -29,7 +29,6 @@ module input_parser_top(
     input logic i_r_strobe, // 1-cycle pulse when data valid
 
     // Signals with colour_converter
-    input  logic       i_converter_busy, // backpressure so we dont restart mid-frame
     output logic       o_converter_start,
     output logic [4:0] o_rgb_weights [3] // 3 values in array, red, then green, then blue
     );
@@ -102,12 +101,10 @@ module input_parser_top(
                     WAIT_START_CR: begin
                         // push the saved weights out and start when enter is hit (if not already busy)
                         if (i_r_data == ASCII_CR) begin
-                            if (!i_converter_busy) begin
-                                o_rgb_weights[0]  <= saved_weights[0];
-                                o_rgb_weights[1]  <= saved_weights[1];
-                                o_rgb_weights[2]  <= saved_weights[2];
-                                o_converter_start <= 1'b1;
-                            end
+                             o_rgb_weights[0]  <= saved_weights[0];
+                            o_rgb_weights[1]  <= saved_weights[1];
+                            o_rgb_weights[2]  <= saved_weights[2];
+                            o_converter_start <= 1'b1;
                             state <= IDLE;
                         end else begin
                             // extra characters after 's', reject the line
