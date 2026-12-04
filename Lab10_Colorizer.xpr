@@ -105,17 +105,15 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PSRCDIR/sources_1/new/input_parser_top.sv">
+      <File Path="$PSRCDIR/sources_1/new/colour_converter_top.sv">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="implementation"/>
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PSRCDIR/sources_1/imports/colorizer_source_files/memory_bram.sv">
+      <File Path="$PSRCDIR/sources_1/new/input_parser_top.sv">
         <FileInfo>
-          <Attr Name="ImportPath" Val="$PPRDIR/../colorizer_source_files/memory_bram.sv"/>
-          <Attr Name="ImportTime" Val="1762653302"/>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="implementation"/>
           <Attr Name="UsedIn" Val="simulation"/>
@@ -148,9 +146,11 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PSRCDIR/sources_1/new/colour_converter_top.sv">
+      <File Path="$PSRCDIR/sources_1/imports/colorizer_source_files/memory_bram.sv">
         <FileInfo>
           <Attr Name="AutoDisabled" Val="1"/>
+          <Attr Name="ImportPath" Val="$PPRDIR/../colorizer_source_files/memory_bram.sv"/>
+          <Attr Name="ImportTime" Val="1762653302"/>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="implementation"/>
           <Attr Name="UsedIn" Val="simulation"/>
