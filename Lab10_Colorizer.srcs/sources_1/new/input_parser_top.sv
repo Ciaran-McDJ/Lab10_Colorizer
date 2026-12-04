@@ -29,8 +29,9 @@ module input_parser_top(
     input logic i_r_strobe, // 1-cycle pulse when data valid
 
     // Signals with colour_converter
-    output logic o_converter_start,
-    output logic [6:0] o_rgb_weights [3] //3 values in array, red, then green, then blue
+    input  logic       i_converter_busy, // backpressure so we dont restart mid-frame
+    output logic       o_converter_start,
+    output logic [4:0] o_rgb_weights [3] // 3 values in array, red, then green, then blue
     );
 
     // ascii values so i dont have to keep checking the ascii table
@@ -38,7 +39,7 @@ module input_parser_top(
     localparam logic [7:0] ASCII_R  = 8'h72;
     localparam logic [7:0] ASCII_G  = 8'h67;
     localparam logic [7:0] ASCII_B  = 8'h62;
-    localparam logic [7:0] ASCII_CR = 8'h0D; // enter key ? ok i pressed it. 
+    localparam logic [7:0] ASCII_CR = 8'h0D; // enter key
     localparam logic [7:0] ASCII_0  = 8'h30;
     localparam logic [7:0] ASCII_9  = 8'h39;
 
@@ -56,7 +57,7 @@ module input_parser_top(
     logic [1:0] channel; // 0 = r, 1 = g, 2 = b
     logic [3:0] tens;
     logic [6:0] weight_val;
-    logic [6:0] saved_weights [3]; // holds last valid weights until s is sent
+    logic [4:0] saved_weights [3]; // holds last valid weights until s is sent
 
     always_ff @(posedge i_clk) begin
         if (i_rst) begin
@@ -66,20 +67,12 @@ module input_parser_top(
             weight_val        <= 7'd0;
             o_converter_start <= 1'b0;
             // default to 16 so it starts as grayscale
-            // saved_weights[0]  <= 6'd16;
-            // saved_weights[1]  <= 6'd16;
-            // saved_weights[2]  <= 6'd16;
-            // o_rgb_weights[0]  <= 6'd16;
-            // o_rgb_weights[1]  <= 6'd16;
-            // o_rgb_weights[2]  <= 6'd16;
-
-            // haha. green mode.
-            saved_weights[0]  <= 6'd0;
-            saved_weights[1]  <= 6'd16;
-            saved_weights[2]  <= 6'd0;
-            o_rgb_weights[0]  <= 6'd0;
-            o_rgb_weights[1]  <= 6'd16;
-            o_rgb_weights[2]  <= 6'd0;
+            saved_weights[0]  <= 5'd16;
+            saved_weights[1]  <= 5'd16;
+            saved_weights[2]  <= 5'd16;
+            o_rgb_weights[0]  <= 5'd16;
+            o_rgb_weights[1]  <= 5'd16;
+            o_rgb_weights[2]  <= 5'd16;
         end else begin
             
             o_converter_start <= 1'b0;
@@ -102,18 +95,23 @@ module input_parser_top(
                                 state   <= DIGIT_TENS;
                             end
                             ASCII_CR: state <= IDLE;
-                            default:  state <= INVALID; // junk at the start, reject the whole line. dont fuck with me lil bro
+                            default:  state <= INVALID; // junk at the start, reject the whole line
                         endcase
                     end
 
                     WAIT_START_CR: begin
-                        // push the saved weights out and start when enter is hit
+                        // push the saved weights out and start when enter is hit (if not already busy)
                         if (i_r_data == ASCII_CR) begin
-                            o_rgb_weights[0]  <= saved_weights[0];
-                            o_rgb_weights[1]  <= saved_weights[1];
-                            o_rgb_weights[2]  <= saved_weights[2];
-                            o_converter_start <= 1'b1;
-                            state             <= IDLE;
+                            if (!i_converter_busy) begin
+                                o_rgb_weights[0]  <= saved_weights[0];
+                                o_rgb_weights[1]  <= saved_weights[1];
+                                o_rgb_weights[2]  <= saved_weights[2];
+                                o_converter_start <= 1'b1;
+                            end
+                            state <= IDLE;
+                        end else begin
+                            // extra characters after 's', reject the line
+                            state <= INVALID;
                         end
                     end
 
@@ -141,17 +139,20 @@ module input_parser_top(
                     end
 
                     WAIT_WEIGHT_CR: begin
-                        // already got a valid command so just ignore anything else until enter
+                        // only accept enter right after the two digits
                         if (i_r_data == ASCII_CR) begin
-                            if (weight_val <= 6'd31) begin
-                                saved_weights[channel] <= weight_val[5:0]; // this might need to be sliced like weight_val[5:0]. cant test it rn
+                            if (weight_val <= 7'd31) begin
+                                saved_weights[channel] <= weight_val[4:0];
                             end
                             state <= IDLE;
+                        end else begin
+                            // trailing characters after digits, reject the line
+                            state <= INVALID;
                         end
                     end
 
                     INVALID: begin
-                        // someone typed dogshit, wait for enter to reset
+                        // invalid input received, wait for enter to reset
                         if (i_r_data == ASCII_CR) begin
                             state <= IDLE;
                         end
