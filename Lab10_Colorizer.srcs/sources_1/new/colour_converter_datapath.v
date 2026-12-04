@@ -30,7 +30,7 @@ module colour_converter_datapath  #(
     // Signals with UART Transmitter
     output logic [7:0] o_t_data,
 
-    // Control Signals from controller
+    // Control Signals for datapath
     input logic i_ld_weights,
     input logic i_ld_byte_to_send,
     input logic [1:0] i_sel_colour,
@@ -40,18 +40,10 @@ module colour_converter_datapath  #(
 
 
 
-    // Signals for memory_bram
-    logic [$clog2(MEM_WIDTH*MEM_HEIGHT)-1:0] mem_addr;
-    logic [7:0] mem_data;
+    // Signals with BRAM
+    // output logic [$clog2(WIDTH*HEIGHT)-1:0] o_mem_addr,
+    // input logic [7:0] i_mem_data
 
-
-    memory_bram our_memory_bram (
-        .i_clk(i_clk),
-        .i_rst(i_rst),
-        .i_addr(mem_addr),
-        .o_data(mem_data)
-    );
-
-
+    
     // TODO
 endmodule

@@ -34,7 +34,11 @@ module colour_converter_top #(
     // Signals with UART Transmitter
     input logic i_t_busy,
     output logic [7:0] o_t_data,
-    output logic o_t_transmit
+    output logic o_t_transmit,
+
+    // Signals with BRAM
+    output logic [$clog2(WIDTH*HEIGHT)-1:0] o_mem_addr,
+    input logic [7:0] i_mem_data
     );
     // TODO
 endmodule

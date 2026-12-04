@@ -47,6 +47,10 @@ module colorizer_top (
     logic converter_start;
     logic [6:0] rgb_weights[3];
 
+    // Signals between our_colour_converter and memory_bram
+    logic [$clog2(MEM_WIDTH*MEM_HEIGHT)-1:0] mem_addr;
+    logic [7:0] mem_data;
+
     // Signals between our_colour_converter and uart_transmitter
     logic t_busy, t_transmit;
     logic [7:0] t_data;
@@ -80,20 +84,30 @@ module colorizer_top (
         .o_rgb_weights(rgb_weights)
     );
     
-   colour_converter_top #(
-       .WIDTH(MEM_WIDTH),
-       .HEIGHT(MEM_HEIGHT)
-   ) our_colour_converter (
-       .i_clk(clk),
-       .i_rst(rst),
-       // Signals with input_parser
-       .i_converter_start(converter_start),
-       .i_rgb_weights(rgb_weights),
-       // Signals with UART Transmitter
-       .i_t_busy(t_busy),
-       .o_t_data(t_data),
-       .o_t_transmit(t_transmit)
-   );
+//    colour_converter_top #(
+//        .WIDTH(MEM_WIDTH),
+//        .HEIGHT(MEM_HEIGHT)
+//    ) our_colour_converter (
+//        .i_clk(clk),
+//        .i_rst(rst),
+//        // Signals with input_parser
+//        .i_converter_start(converter_start),
+//        .i_rgb_weights(rgb_weights),
+//        // Signals with UART Transmitter
+//        .i_t_busy(t_busy),
+//        .o_t_data(t_data),
+//        .o_t_transmit(t_transmit),
+//        // Signals with BRAM
+//        .o_mem_addr(mem_addr),
+//        .i_mem_data(mem_data)
+//    );
+
+    memory_bram our_memory_bram (
+        .i_clk(clk),
+        .i_rst(rst),
+        .i_addr(mem_addr),
+        .o_data(mem_data)
+    );
 
     uart_transmitter our_uart_transmitter (
         .i_clk(clk),
