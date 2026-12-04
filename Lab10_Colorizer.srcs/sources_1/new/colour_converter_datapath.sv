@@ -87,8 +87,8 @@ module colour_converter_datapath  #(
         if (rgb_val > 9'd255) colour_saturated = 1'b1; 
         else colour_saturated = 1'b0;
 
-        if (colour_saturated) o_t_data = rgb_val[7:0];
-        else o_t_data = 8'd255;
+        if (colour_saturated) o_t_data = 8'd255;
+        else o_t_data = rgb_val[7:0];
 
         if (o_mem_addr == 0) o_addr_is_0 = 1;
         else o_addr_is_0 = 0;
