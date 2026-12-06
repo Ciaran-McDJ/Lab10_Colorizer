@@ -55,7 +55,7 @@ module colour_converter_datapath  #(
             rgb_weights_local[0] <= 5'b00000;
             rgb_weights_local[1] <= 5'b00000;
             rgb_weights_local[2] <= 5'b00000;
-            mem_addr <= 0;
+            o_mem_addr <= 0;
         end else begin
             if (i_ld_weights) begin
                 rgb_weights_local[0] <= i_rgb_weights[0];
@@ -80,15 +80,15 @@ module colour_converter_datapath  #(
             default: weight_this_byte = 0; //Should never happen, covered all cases
         endcase
 
-        mul_out = weight_this_byte * mem_data;
+        mul_out = weight_this_byte * i_mem_data;
 
         rgb_val = mul_out[12:4];
 
         if (rgb_val > 9'd255) colour_saturated = 1'b1; 
         else colour_saturated = 1'b0;
 
-        if (colour_saturated) t_data = rgb_val[7:0];
-        else t_data = 8'd255;
+        if (colour_saturated) o_t_data = 8'd255;
+        else o_t_data = rgb_val[7:0];
 
         if (o_mem_addr == 0) o_addr_is_0 = 1;
         else o_addr_is_0 = 0;

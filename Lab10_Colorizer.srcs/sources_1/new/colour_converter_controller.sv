@@ -56,7 +56,7 @@ module colour_converter_controller(
     byte_num_t byte_num;
     logic incr_byte_num;
 
-    assign byte_num = o_sel_colour;
+    assign o_sel_colour = byte_num;
 
     always_ff @(posedge i_clk) begin
         if (i_rst) begin
@@ -86,7 +86,7 @@ module colour_converter_controller(
                 S_IDLE: if (i_converter_start) state_next = S_MULT; else state_next = S_IDLE;
                 S_MULT: state_next = S_WAIT;
                 S_WAIT: begin
-                    if (t_busy) state_next = S_WAIT;
+                    if (i_t_busy) state_next = S_WAIT;
                     else begin
                         // Transmitter is done, either multiply next byte or if overflow of address happened then stop
                         if ((i_addr_is_0) && (byte_num == RED))  state_next = S_IDLE;

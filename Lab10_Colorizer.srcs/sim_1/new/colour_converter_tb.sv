@@ -32,7 +32,7 @@ module colour_converter_tb();
     logic clk;
     logic rst;
     logic start;
-    logic [5:0] rgb_weights[3];
+    logic [4:0] rgb_weights[3];
 
     // UART input and output signals
     logic uart_rx_in;
@@ -62,9 +62,9 @@ module colour_converter_tb();
         clk = 0;
         rst = 1;
         start = 0;
-        rgb_weights[0] = 6'd16; //Number from 0-30
-        rgb_weights[1] = 6'd16; //Number from 0-30
-        rgb_weights[2] = 6'd16; //Number from 0-30
+        rgb_weights[0] = 6'd0; //Number from 0-30
+        rgb_weights[1] = 6'd30; //Number from 0-30
+        rgb_weights[2] = 6'd2; //Number from 0-30
 
         #100;
         rst = 0;

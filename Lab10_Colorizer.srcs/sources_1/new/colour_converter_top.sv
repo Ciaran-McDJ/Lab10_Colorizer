@@ -62,10 +62,10 @@ module colour_converter_top #(
     .i_addr_is_0(addr_is_0)
     );
 
-    colour_converter_datapath my_cc_datapath #(
+    colour_converter_datapath #(
        .WIDTH(WIDTH),
        .HEIGHT(HEIGHT)
-       ) (
+    ) my_cc_datapath (
     .i_clk(i_clk),
     .i_rst(i_rst),
     // Signals with input_parser

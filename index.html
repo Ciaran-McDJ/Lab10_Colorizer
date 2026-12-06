@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binary Image Exporter + Reconstructor</title>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: #0f1621;
+            --text: #e8eef8;
+            --muted: #9fb0c3;
+            --accent: #4cc9f0;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --err: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI,
+                Roboto, "Helvetica Neue", Arial, "Noto Sans";
+            background: linear-gradient(180deg,
+                    #0b0f14,
+                    #0b0f14 40%,
+                    #0f1621);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(22px, 3vw, 32px);
+            margin: 0 0 6px;
+        }
+
+        p.lead {
+            color: var(--muted);
+            margin: 0 0 18px;
+        }
+
+        .row {
+            display: grid;
+            gap: 16px;
+        }
+
+        .uploader {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .uploader.drag {
+            border-color: var(--accent);
+            background: rgba(76, 201, 240, 0.06);
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #1a293a, #15212f);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, #2a3f59, #203249);
+            border-color: #2b4c68;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        @media (min-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .panel {
+            background: #0c121a;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .panel h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            color: #cfe3fb;
+            letter-spacing: 0.2px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+            background: #0a0f15;
+            border-radius: 10px;
+        }
+
+        .small-preview {
+            width: 512px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .tag {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #0b1420;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .ok {
+            color: var(--ok);
+        }
+
+        .warn {
+            color: var(--warn);
+        }
+
+        .err {
+            color: var(--err);
+        }
+
+        .footer {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .switch input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .mono {
+            font-family: ui-monospace, Menlo, Monaco, Consolas,
+                "Courier New", monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card" id="converter">
+            <h1>Grayscale Exporter</h1>
+            <p class="lead">
+                Upload an image (ideally 128×128). Preview the grayscale version live
+                and download pixel values (00–FF) as a BRAM memory file. You can then use the .mem file in Vivado
+                synthesis if you would like.
+            </p>
+
+            <div class="row">
+                <section>
+                    <div id="drop" class="uploader" tabindex="0">
+                        <div>
+                            <strong>Drop image here</strong> or
+                            <label class="btn" for="file">Browse…</label>
+                            <div class="hint">
+                                PNG/JPG. Auto-resizes to 128×128 by default.
+                            </div>
+                        </div>
+                        <input id="file" type="file" accept="image/*" class="hidden" />
+                    </div>
+                    <div class="footer">
+                        <label class="switch" <div class="meta">
+                            <span id="dimTag" class="tag">No image</span><span id="statusTag"
+                                class="tag">Waiting…</span>
+                    </div>
+            </div>
+            </section>
+            <section class="grid">
+                <div class="panel">
+                    <h3>Original</h3>
+                    <canvas id="canvasIn" width="128" height="128"></canvas>
+                </div>
+                <div class="panel">
+                    <h3>Grayscale Preview</h3>
+                    <canvas id="canvasOut" width="128" height="128"></canvas>
+                </div>
+            </section>
+        </div>
+        <div class="footer">
+            <button id="btnDownload" class="btn primary" disabled>
+                Download grayscale image .mem file
+            </button>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="card" id="reconstructor">
+            <h1>Binary Image Reconstruction</h1>
+            <p class="lead">
+                Upload the RGB binary file captured from the TeraTerm logging tool.
+                For a 128×128 RGB image, the binary file should have a size of 128×128×3 = 49152 bytes. Note that the
+                file should have a .bin extension.
+            </p>
+            <div id="rgbDrop" class="uploader" tabindex="0">
+                <div>
+                    <strong>Drop binary file here</strong> or
+                    <label class="btn" for="rgbFile">Browse…</label>
+                </div>
+                <input id="rgbFile" type="file" accept="text/plain" class="hidden" />
+            </div>
+            <div class="panel" style="margin-top: 18px">
+                <h3>Reconstructed Image</h3>
+                <canvas id="canvasRGB" class="small-preview" width="128" height="128"></canvas>
+            </div>
+        </div>
+
+
+    </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("file");
+        const drop = document.getElementById("drop");
+        const canvasIn = document.getElementById("canvasIn");
+        const ctxIn = canvasIn.getContext("2d");
+        const canvasOut = document.getElementById("canvasOut");
+        const ctxOut = canvasOut.getContext("2d");
+        const dimTag = document.getElementById("dimTag");
+        const statusTag = document.getElementById("statusTag");
+        const btnDownload = document.getElementById("btnDownload");
+        let lastGrayData = null;
+        function setStatus(t, c) {
+            statusTag.textContent = t;
+            statusTag.className = "tag" + (c ? " " + c : "");
+        }
+        function setDims(w, h) {
+            dimTag.textContent = w && h ? `Image: ${w}×${h}` : "No image";
+        }
+        function handleFiles(f) {
+            const file = f && f[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = (e) => {
+                const img = new Image();
+                img.onload = () => processImage(img);
+                img.onerror = () => setStatus("Invalid image", "err");
+                img.src = e.target.result;
+            };
+            r.readAsDataURL(file);
+        }
+        function processImage(img) {
+            setDims(img.naturalWidth, img.naturalHeight);
+            const mustResize =
+                img.naturalWidth !== 128 || img.naturalHeight !== 128;
+            ctxIn.clearRect(0, 0, 128, 128);
+            ctxOut.clearRect(0, 0, 128, 128);
+            const off = document.createElement("canvas");
+            off.width = 128;
+            off.height = 128;
+            const octx = off.getContext("2d");
+            octx.imageSmoothingEnabled = false;
+            octx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, 128, 128);
+            ctxIn.drawImage(off, 0, 0);
+            const { data } = octx.getImageData(0, 0, 128, 128);
+            const gray = new Uint8Array(128 * 128);
+            for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                const r = data[i],
+                    g = data[i + 1],
+                    b = data[i + 2];
+                const y = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+                gray[j] = y;
+                data[i] = data[i + 1] = data[i + 2] = y;
+            }
+            lastGrayData = gray;
+            ctxOut.putImageData(new ImageData(data, 128, 128), 0, 0);
+            setStatus(
+                mustResize ? "Resized to 128×128 • Ready" : "Ready",
+                "ok"
+            );
+            btnDownload.disabled = false;
+        }
+        function downloadTxt() {
+            if (!lastGrayData) return;
+            const lines = [];
+            const N = lastGrayData.length;
+            const CHUNK = 16384;
+            for (let i = 0; i < N; i += CHUNK) {
+                const s = lastGrayData.subarray(i, Math.min(N, i + CHUNK));
+                lines.push(
+                    Array.from(s, (v) =>
+                        v.toString(16).padStart(2, "0")
+                    ).join("\n")
+                );
+            }
+            const blob = new Blob([lines.join("\n")], {
+                type: "text/plain",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "image.mem";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+        fileInput.addEventListener("change", (e) =>
+            handleFiles(e.target.files)
+        );
+        ["dragenter", "dragover"].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+                e.preventDefault();
+                drop.classList.add("drag");
+            })
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+                e.preventDefault();
+                drop.classList.remove("drag");
+            })
+        );
+        drop.addEventListener("drop", (e) =>
+            handleFiles(e.dataTransfer.files)
+        );
+        btnDownload.addEventListener("click", downloadTxt);
+        const rgbInput = document.getElementById("rgbFile");
+        const rgbDrop = document.getElementById("rgbDrop");
+        const canvasRGB = document.getElementById("canvasRGB");
+        const ctxRGB = canvasRGB.getContext("2d");
+
+        function handleRGBFile(files) {
+            const f = files && files[0];
+            if (!f) return;
+            const isBinary = f.name.toLowerCase().endsWith(".bin");
+            if (!isBinary) {
+                alert("Please select a binary (.bin) file for reconstruction.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (isBinary) reconstructRGBFromBinary(e.target.result);
+            };
+            if (isBinary) reader.readAsArrayBuffer(f);
+        }
+
+        function reconstructRGBFromBinary(arrayBuffer) {
+            const bytes = new Uint8Array(arrayBuffer);
+            const lines = Array.from(bytes, (b) => b); // convert to [0..255] integers
+            drawRGB(lines);
+        }
+
+        function drawRGB(lines) {
+            const total = 128 * 128;
+            const expected = total * 3;
+            let message = "";
+
+            if (lines.length < expected) {
+                const missing = expected - lines.length;
+                message = `File too short: filled ${missing} missing entries with values of 255.`;
+                for (let i = 0; i < missing; i++) lines.push(255);
+            } else if (lines.length > expected) {
+                const extra = lines.length - expected;
+                message = `File too long: truncated extra ${extra} values.`;
+                lines.length = expected;
+            }
+
+            const warningBoxId = "rgbWarningBox";
+            let box = document.getElementById(warningBoxId);
+            if (!box) {
+                box = document.createElement("div");
+                box.id = warningBoxId;
+                box.style.marginTop = "10px";
+                box.style.padding = "8px 12px";
+                box.style.borderRadius = "8px";
+                box.style.fontSize = "13px";
+                box.style.background = "rgba(245, 158, 11, 0.1)";
+                box.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+                box.style.color = "#f59e0b";
+                const panel = document.querySelector(
+                    "#reconstructor .panel"
+                );
+                panel.parentNode.insertBefore(box, panel.nextSibling);
+            }
+            if (message) {
+                box.textContent = message;
+                box.style.display = "block";
+            } else {
+                box.style.display = "none";
+            }
+
+            const imgData = ctxRGB.createImageData(128, 128);
+            for (let i = 0, p = 0; i < lines.length; i += 3, p++) {
+                imgData.data[p * 4] = isNaN(lines[i]) ? 255 : lines[i];
+                imgData.data[p * 4 + 1] = isNaN(lines[i + 1])
+                    ? 255
+                    : lines[i + 1];
+                imgData.data[p * 4 + 2] = isNaN(lines[i + 2])
+                    ? 255
+                    : lines[i + 2];
+                imgData.data[p * 4 + 3] = 255;
+            }
+            ctxRGB.putImageData(imgData, 0, 0);
+        }
+
+        rgbInput.addEventListener("change", (e) =>
+            handleRGBFile(e.target.files)
+        );
+        ["dragenter", "dragover"].forEach((ev) =>
+            rgbDrop.addEventListener(ev, (e) => {
+                e.preventDefault();
+                rgbDrop.classList.add("drag");
+            })
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+            rgbDrop.addEventListener(ev, (e) => {
+                e.preventDefault();
+                rgbDrop.classList.remove("drag");
+            })
+        );
+        rgbDrop.addEventListener("drop", (e) =>
+            handleRGBFile(e.dataTransfer.files)
+        );
+        rgbDrop.addEventListener("click", () => rgbInput.click());
+    </script>
+</body>
+
+</html>
